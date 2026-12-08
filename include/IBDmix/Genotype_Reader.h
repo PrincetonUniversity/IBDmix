@@ -18,11 +18,11 @@ class Genotype_Reader {
   Genotype_Reader(std::istream *genotype, std::istream *mask = nullptr,
                   double archaic_error = 0.01, double modern_error_max = 0.002,
                   double modern_error_proportion = 2, double minesp = 1e-200,
-                  int minor_allele_cutoff = 1)
+                  int minor_allele_cutoff = 1, bool legacy_lods = false)
       : genotype(genotype),
         mask(mask),
         calculator(archaic_error, modern_error_max, modern_error_proportion,
-                   minesp),
+                   minesp, legacy_lods),
         minor_allele_cutoff(minor_allele_cutoff) {}
 
   int initialize(std::istream &samples, std::string archaic = "");

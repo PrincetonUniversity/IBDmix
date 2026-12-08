@@ -154,37 +154,37 @@ TEST_F(SampleGenotype, CanUpdateDefaults) {
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(4, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.195605) / 0.195605) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.320544) / 0.320544) < 0.001);
+  ASSERT_NEAR(log10(0.5 / 0.625), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(3), 1e-12);
 
   // "1\t104\tA\tT\t1\t0\t1\t1\t1\n" same as above
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(104, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.195605) / 0.195605) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.320544) / 0.320544) < 0.001);
+  ASSERT_NEAR(log10(0.5 / 0.625), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(3), 1e-12);
 
   // "1\t105\tA\tT\t0\t2\t1\t1\t1\n"  passes check
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(105, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - -1.713827) / -1.713827) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.127177) / 0.127177) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.127177) / 0.127177) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.127177) / 0.127177) < 0.001);
+  ASSERT_NEAR(log10(0.01196 / 0.625), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.625 + 0.98804 / 0.375)), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.625 + 0.98804 / 0.375)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.625 + 0.98804 / 0.375)), reader.getLodScore(3), 1e-12);
 
   // "2\t125\tA\tT\t0\t2\t2\t1\t1\n" change chromosome
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("2", reader.getChromosome());
   ASSERT_EQ(125, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - -1.79301) / -1.79301) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - -1.79301) / -1.79301) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.301874) / 0.301874) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.301874) / 0.301874) < 0.001);
+  ASSERT_NEAR(log10(0.01196 / 0.75), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.01196 / 0.75), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.75 + 0.98804 / 0.25)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.75 + 0.98804 / 0.25)), reader.getLodScore(3), 1e-12);
 
   // "3\t126\tA\tT\t0\t2\t2\t2\t2\n" change chrom, 0/2 override check
   ASSERT_TRUE(reader.update());
@@ -226,22 +226,22 @@ TEST_F(SampleGenotype, CanUpdateSamples) {
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(4, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.00432094) / 0.00432094) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.00432094) / 0.00432094) < 0.001);
+  ASSERT_NEAR(0.0, reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(0.0, reader.getLodScore(1), 1e-12);
 
   // "1\t104\tA\tT\t1\t0\t1\t1\t1\n" same as above
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(104, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.00432094) / 0.00432094) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.00432094) / 0.00432094) < 0.001);
+  ASSERT_NEAR(0.0, reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(0.0, reader.getLodScore(1), 1e-12);
 
   // "1\t105\tA\tT\t0\t2\t1\t1\t1\n"  passes check
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(105, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.00432094) / 0.00432094) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.00432094) / 0.00432094) < 0.001);
+  ASSERT_NEAR(0.0, reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(0.0, reader.getLodScore(1), 1e-12);
 
   // "2\t125\tA\tT\t0\t2\t2\t1\t1\n" change chromosome
   ASSERT_TRUE(reader.update());
@@ -291,10 +291,10 @@ TEST_F(SampleGenotype, CanUpdateMask) {
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("1", reader.getChromosome());
   ASSERT_EQ(4, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - 0.195605) / 0.195605) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.320544) / 0.320544) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.320544) / 0.320544) < 0.001);
+  ASSERT_NEAR(log10(0.5 / 0.625), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.25 / (0.375 * 0.625)), reader.getLodScore(3), 1e-12);
 
   // "1\t104\tA\tT\t1\t0\t1\t1\t1\n" in mask
   ASSERT_TRUE(reader.update());
@@ -318,10 +318,10 @@ TEST_F(SampleGenotype, CanUpdateMask) {
   ASSERT_TRUE(reader.update());
   ASSERT_EQ("2", reader.getChromosome());
   ASSERT_EQ(125, reader.getPosition());
-  ASSERT_TRUE(abs((reader.getLodScore(0) - -1.79301) / -1.79301) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(1) - -1.79301) / -1.79301) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(2) - 0.301874) / 0.301874) < 0.001);
-  ASSERT_TRUE(abs((reader.getLodScore(3) - 0.301874) / 0.301874) < 0.001);
+  ASSERT_NEAR(log10(0.01196 / 0.75), reader.getLodScore(0), 1e-12);
+  ASSERT_NEAR(log10(0.01196 / 0.75), reader.getLodScore(1), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.75 + 0.98804 / 0.25)), reader.getLodScore(2), 1e-12);
+  ASSERT_NEAR(log10(0.5 * (0.01196 / 0.75 + 0.98804 / 0.25)), reader.getLodScore(3), 1e-12);
 
   // "3\t126\tA\tT\t0\t2\t2\t2\t2\n" change chrom, 0/2 override check
   ASSERT_TRUE(reader.update());

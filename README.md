@@ -133,6 +133,20 @@ Include positions with positive LOD scores as a comma-separated list.
 Include LOD scores of positive sites as a comma-separated list.  Same order as
 write-snps output (e.g. zip the two entries to get position/lod values).
 
+#### Conditional LOD scores
+
+Both `ibdmix` and `gt_lods` now normalize selected-site likelihood
+ratios over modern genotypes for the observed archaic genotype, using the
+Hardy-Weinberg weights `(1-p)^2, 2p(1-p), p^2` at modern alternate allele
+frequency `0 < p < 1`.
+
+For example, when the archaic genotype is heterozygous and `p = 0.5`, all
+three modern genotypes have conditional LOD zero. Use `--legacy-lods` to
+reproduce the published scores. That mode gives each genotype LOD approximately
++0.293 at the default archaic error rate.
+Filtered sites retain the existing discordant-homozygote rule. Choose a
+segment LOD threshold calibrated for the scoring mode and data used.
+
 #### Summary.sh
 Once a run of `ibdmix` completes, it is informative to filter the results
 on a range of LOD values and length cutoffs.  It is faster to perform this

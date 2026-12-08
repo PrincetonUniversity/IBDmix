@@ -22,6 +22,27 @@ void LodCalculator::update_lod_cache(char archaic, double freq_b,
   double err_2 =
       (1 - archaic_error) * modern_error + archaic_error * (1 - modern_error);
 
+  if (selected && !legacy_lods && archaic >= '0' && archaic <= '2') {
+    // Conditional on a heterozygous archaic, either allele is equally likely
+    // to be shared. For a homozygote, allow a mismatch (including the floor).
+    double shared_a = 0.5;
+    double shared_b = 0.5;
+    if (archaic != '1') {
+      const double concordant = err_1 / (1 + minesp);
+      const double discordant = (err_2 + minesp) / (1 + minesp);
+      shared_a = archaic == '0' ? concordant : discordant;
+      shared_b = archaic == '0' ? discordant : concordant;
+    }
+    // The other modern allele is drawn at the population frequency. Divide
+    // the resulting AA, AB, BB probabilities by their Hardy-Weinberg masses.
+    const double lr_aa = shared_a / freq_a;
+    const double lr_bb = shared_b / freq_b;
+    lod_cache[0] = log10(lr_aa);
+    lod_cache[1] = log10(0.5 * (lr_aa + lr_bb));
+    lod_cache[2] = log10(lr_bb);
+    return;
+  }
+
   if (archaic == '0') {
     if (selected) {
       lod_cache[0] = log10(err_1 / freq_a / err_0);

@@ -102,6 +102,7 @@ containers:
 
 IBDmix:
   options: >
+      --legacy-lods
       --LOD-threshold 4.0
       --minor-allele-count-threshold 1
       --archaic-error 0.01

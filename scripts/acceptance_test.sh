@@ -13,6 +13,9 @@ if [[ ! -f $ibdmix ]]; then
     generate_gt="../../../build/src/generate_gt"
 fi
 
+# Archived reference calls were generated with the published scoring model.
+ibdmix_legacy() { "$ibdmix" --legacy-lods "$@"; }
+
 echo "starting $test_type"
 
 url_base="https://zenodo.org/records/15127123/files"
@@ -37,7 +40,7 @@ run_genotype_long() {
 }
 
 run_ibd_pop() {
-    $ibdmix \
+    ibdmix_legacy \
         -g <(wget -qO - $1 | zcat) \
         -s <(wget -qO - $2) \
         -r <(wget -qO - $3) \
@@ -51,7 +54,7 @@ run_ibd_pop() {
 }
 
 run_ibd_pop_long() {
-    $ibdmix \
+    ibdmix_legacy \
         --genotype <(wget -qO - $1 | zcat) \
         --sample <(wget -qO - $2) \
         --mask <(wget -qO - $3) \
@@ -65,7 +68,7 @@ run_ibd_pop_long() {
 }
 
 run_ibd_all_mask() {
-    $ibdmix \
+    ibdmix_legacy \
         -g <(wget -qO - $1 | zcat) \
         -r <(wget -qO - $2) \
         --output >( tail -n +2 )
@@ -73,14 +76,14 @@ run_ibd_all_mask() {
 }
 
 run_ibd_all_no_mask() {
-    $ibdmix \
+    ibdmix_legacy \
         -g <(wget -qO - $1 | zcat) \
         --output >( tail -n +2 )
     # the tail removes the header, which was absent in reference for these
 }
 
 run_ibd_extra() {
-    $ibdmix \
+    ibdmix_legacy \
         -g <(wget -qO - $1 | zcat) \
         -s <(wget -qO - "$url_base/cell_data_samples_GWD.txt") \
         $2 \
@@ -88,7 +91,7 @@ run_ibd_extra() {
 }
 
 run_ibd_extra_mask() {
-    $ibdmix \
+    ibdmix_legacy \
         -g <(wget -qO - $1 | zcat) \
         -s <(wget -qO - "$url_base/cell_data_samples_GWD.txt") \
         $2 \
@@ -195,7 +198,7 @@ elif [[ $test_type == "extra" ]]; then
     resultfile="$url_base/cell_data_outputs_ibd_raw_GWD_20_itw_mask.gz"
     cmp \
         <(read_result "$resultfile" | awk 'BEGIN {OFS="\t"} NR>1{$2 = "chr" $2} {print $0}' | head) \
-        <($ibdmix \
+        <(ibdmix_legacy \
             -g <(wget -qO - $genotype | zcat | awk  'BEGIN {OFS="\t"} NR>1{$1 = "chr" $1} {print $0}') \
             -s <(wget -qO - "$url_base/cell_data_samples_GWD.txt") \
             -itw \

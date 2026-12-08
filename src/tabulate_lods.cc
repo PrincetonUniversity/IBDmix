@@ -38,6 +38,7 @@ int main(int argc, char *argv[]) {
 
   int ma_threshold = 1;
   double archaic_error = 0.01, modern_error_max = 0.0025, modern_error_prop = 2;
+  bool legacy_lods = false;
   bool include_ninfs = false;
   bool include_zeros = false;
   app.add_option("-m,--minor-allele-count-threshold", ma_threshold,
@@ -48,6 +49,8 @@ int main(int argc, char *argv[]) {
                  "Maximum allele error rate for modern samples");
   app.add_option("-c,--modern-error-proportion", modern_error_prop,
                  "Ratio between allele error rate and minor allele frequency");
+  app.add_flag("--legacy-lods", legacy_lods,
+               "Use the published IBDmix LOD scores");
   app.add_flag("--include-ninfs", include_ninfs,
                "Include sites with -ninf as LOD scores.  Will translate to "
                "-100 as the LOD score");
@@ -82,7 +85,7 @@ int main(int argc, char *argv[]) {
   Genotype_Reader reader(&genotype, &mask, archaic_error, modern_error_max,
                          modern_error_prop,
                          1e-200,  // minesp
-                         ma_threshold);
+                         ma_threshold, legacy_lods);
 
   int num_samples = reader.initialize(sample, archaic);
   if (sample.is_open()) sample.close();

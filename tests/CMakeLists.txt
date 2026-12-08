@@ -23,3 +23,7 @@ package_add_test(lod_calculator_test test_lod_calculator.cc lod_calculator)
 package_add_test(sample_mapper_test test_Sample_Mapper.cc sample_mapper)
 package_add_test(genotype_reader_test test_Genotype_Reader.cc genotype_reader)
 package_add_test(vcf_file_test test_vcf_file.cc vcf_file)
+
+add_test(NAME conditional_lod_cli
+         COMMAND bash ${CMAKE_CURRENT_SOURCE_DIR}/test_lod_cli.sh
+                 $<TARGET_FILE:ibdmix> $<TARGET_FILE:gt_lods>)

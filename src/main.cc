@@ -41,6 +41,7 @@ int main(int argc, char *argv[]) {
   double archaic_error = 0.01;
   double modern_error_max = 0.0025;
   double modern_error_prop = 2;
+  bool legacy_lods = false;
   // if output of should include additional stats about each region
   bool more_stats = false;
   bool inclusive_end = false;
@@ -56,6 +57,8 @@ int main(int argc, char *argv[]) {
                  "Maximum allele error rate for modern samples");
   app.add_option("-c,--modern-error-proportion", modern_error_prop,
                  "Ratio between allele error rate and minor allele frequency");
+  app.add_flag("--legacy-lods", legacy_lods,
+               "Use the published IBDmix LOD scores");
   app.add_flag("-t,--more-stats", more_stats,
                "Flag to report additional region-level statistics");
   app.add_flag("-i,--inclusive-end", inclusive_end,
@@ -96,7 +99,7 @@ int main(int argc, char *argv[]) {
   Genotype_Reader reader(&genotype, &mask, archaic_error, modern_error_max,
                          modern_error_prop,
                          1e-200,  // minesp
-                         ma_threshold);
+                         ma_threshold, legacy_lods);
 
   int num_samples = reader.initialize(sample, archaic);
   if (sample.is_open()) sample.close();
