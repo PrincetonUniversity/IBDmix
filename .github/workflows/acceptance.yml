@@ -34,7 +34,15 @@ jobs:
         run: |
           cmake --build ${{github.workspace}}/build
 
+      - name: Cache test data
+        uses: actions/cache@v6
+        with:
+          path: test_data
+          key: zenodo-15127123-${{ matrix.test_type }}-v1
+
       - name: ${{ matrix.test_type }}
         working-directory: ${{github.workspace}}
+        env:
+          IBDMIX_DATA_DIR: ${{github.workspace}}/test_data
         run: |
           ./scripts/acceptance_test.sh ${{ matrix.test_type }}

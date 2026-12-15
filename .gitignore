@@ -1,7 +1,10 @@
 *.swp
 *.out
 .*
+# ...except .github/, which holds the GitHub Actions workflows
+!.github/
 build/
 debug/
 release/
 exe/
+test_data/
