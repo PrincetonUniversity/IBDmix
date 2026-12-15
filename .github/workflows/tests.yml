@@ -8,7 +8,7 @@ jobs:
     strategy:
       matrix:
         os: [ubuntu-latest, ubuntu-22.04, macos-latest]
-        cmake-version: ['3.14', '3.15', '3.16']
+        cmake-version: ['3.14', '3.15', '3.16', '4']  # '4' -> newest 4.x
 
     steps:
       - name: Setup CMake
@@ -17,7 +17,7 @@ jobs:
           cmake-version: '${{ matrix.cmake-version }}.x'
 
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Configure CMake
         run: |
