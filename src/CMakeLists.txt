@@ -49,11 +49,19 @@ target_include_directories(gt_lods PUBLIC ../include)
 target_link_libraries(gt_lods
     genotype_reader CLI11::CLI11)
 
+# When built as a Python wheel by scikit-build-core, install the executables
+# into the wheel's scripts directory so pip places them on the user's PATH.
+if(SKBUILD)
+  set(IBDMIX_BIN_DIR ${SKBUILD_SCRIPTS_DIR})
+else()
+  set(IBDMIX_BIN_DIR bin)
+endif()
+
 install(
   TARGETS
     gt_lods
     ibdmix
     generate_gt
   DESTINATION
-    bin
+    ${IBDMIX_BIN_DIR}
   )

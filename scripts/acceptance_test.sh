@@ -4,13 +4,19 @@ set -euo pipefail
 
 test_type=$1
 
-ibdmix="build/src/ibdmix"
-generate_gt="build/src/generate_gt"
-# to work for local tests use `ibdmix` and `generate_gt`
-# executables in IBDmix/build/src folder following README
-if [[ ! -f $ibdmix ]]; then
-    ibdmix="../../../build/src/ibdmix"
-    generate_gt="../../../build/src/generate_gt"
+if [[ -n "${IBDMIX_BIN_DIR:-}" ]]; then
+    # test executables from another location, e.g. installed from a wheel
+    ibdmix="$IBDMIX_BIN_DIR/ibdmix"
+    generate_gt="$IBDMIX_BIN_DIR/generate_gt"
+else
+    ibdmix="build/src/ibdmix"
+    generate_gt="build/src/generate_gt"
+    # to work for local tests use `ibdmix` and `generate_gt`
+    # executables in IBDmix/build/src folder following README
+    if [[ ! -f $ibdmix ]]; then
+        ibdmix="../../../build/src/ibdmix"
+        generate_gt="../../../build/src/generate_gt"
+    fi
 fi
 
 echo "starting $test_type"
