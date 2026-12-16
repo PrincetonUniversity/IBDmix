@@ -3,12 +3,7 @@ name: Wheels
 on:
   push:
   pull_request:
-  workflow_dispatch:
-    inputs:
-      publish:
-        description: "Publish to TestPyPI after building and testing"
-        type: boolean
-        default: false
+  workflow_dispatch:  # manual build and test, no publishing
   release:
     types: [published]  # publishing a GitHub release uploads to PyPI
 
@@ -90,28 +85,6 @@ jobs:
           IBDMIX_BIN_DIR="$(dirname "$(command -v ibdmix)")" \
             ./scripts/acceptance_test.sh ${{ matrix.test_type }}
 
-  publish_testpypi:
-    name: Publish to TestPyPI
-    if: github.event_name == 'workflow_dispatch' && inputs.publish
-    needs: [build_wheels, build_sdist, acceptance]
-    runs-on: ubuntu-latest
-    environment:
-      name: testpypi
-      url: https://test.pypi.org/p/ibdmix
-    permissions:
-      id-token: write  # trusted publishing, no API token needed
-
-    steps:
-      - uses: actions/download-artifact@v8
-        with:
-          pattern: "*"
-          path: dist
-          merge-multiple: true
-
-      - uses: pypa/gh-action-pypi-publish@release/v1
-        with:
-          repository-url: https://test.pypi.org/legacy/
-
   publish_pypi:
     name: Publish to PyPI
     if: github.event_name == 'release'
@@ -130,8 +103,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      # PyPI never allows re-uploading a version, so refuse to publish if the
-      # release tag (e.g. v1.0.2) doesn't match the version in CMakeLists.txt.
+      # refuse to publish if the release tag doesn't match the version in CMakeLists.txt
       - name: Check release tag matches package version
         env:
           TAG: ${{ github.event.release.tag_name }}
