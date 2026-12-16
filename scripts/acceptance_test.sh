@@ -17,19 +17,28 @@ echo "starting $test_type"
 
 url_base="https://zenodo.org/records/15127123/files"
 
-# Each test data file is downloaded once into a temporary directory and read
-# from there, rather than streamed from Zenodo every time it is used.
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+# Each test data file is downloaded once and read from disk, rather than
+# streamed from Zenodo every time it is used. If IBDMIX_DATA_DIR is set, files
+# are kept there between runs (e.g. a CI cache); otherwise a temporary
+# directory is used and removed on exit.
+if [[ -n "${IBDMIX_DATA_DIR:-}" ]]; then
+    data_dir=$IBDMIX_DATA_DIR
+    mkdir -p "$data_dir"
+else
+    data_dir=$(mktemp -d)
+    trap 'rm -rf "$data_dir"' EXIT
+fi
 
 # get <url>: download the file if not already present; print its local path.
-# A failed or truncated download exits non-zero, which aborts the script.
+# A failed download exits non-zero, which aborts the script. Downloads go to a
+# .part file first, so an interrupted download never looks complete.
 get() {
     local url=$1
-    local f="$tmp/$(basename "$url")"
+    local f="$data_dir/$(basename "$url")"
     if [[ ! -f $f ]]; then
-        curl -fsSL --retry 5 --retry-all-errors -o "$f" "$url" \
-            || { rm -f "$f"; return 1; }
+        curl -fsSL --retry 5 --retry-all-errors -o "$f.part" "$url" \
+            && mv "$f.part" "$f" \
+            || { rm -f "$f.part"; return 1; }
     fi
     echo "$f"
 }
