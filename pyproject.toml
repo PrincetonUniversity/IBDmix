@@ -54,6 +54,3 @@ regex = 'project\(IBDmix\s+VERSION\s+(?P<value>[0-9.]+)'
 # The wheel is Python-version independent, so build it once per platform.
 build = "cp313-*"
 test-command = "ibdmix --help && generate_gt --help && gt_lods --help"
-
-[tool.cibuildwheel.macos]
-environment = { MACOSX_DEPLOYMENT_TARGET = "10.15" }
