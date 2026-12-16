@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.14..3.16)
 
-project(IBDmix VERSION 1.0.1
+project(IBDmix VERSION 1.1.0
               DESCRIPTION "Estimate introgression by IBD"
               LANGUAGES CXX)
 

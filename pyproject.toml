@@ -1,0 +1,56 @@
+[build-system]
+requires = ["scikit-build-core>=1.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "ibdmix"
+dynamic = ["version"]
+description = "Estimate introgression by IBD"
+readme = "README.md"
+license = "GPL-3.0-only"
+license-files = ["LICENSE"]
+requires-python = ">=3.9"
+classifiers = [
+  "Programming Language :: C++",
+  "Topic :: Scientific/Engineering :: Bio-Informatics",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+]
+
+[project.urls]
+Homepage = "https://github.com/PrincetonUniversity/IBDmix"
+Issues = "https://github.com/PrincetonUniversity/IBDmix/issues"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+# Set explicitly: scikit-build-core can't parse the "3.14..3.16" range in
+# CMakeLists.txt's cmake_minimum_required.
+cmake.version = ">=3.15"
+# No Python package: the wheel only carries the compiled executables, which
+# src/CMakeLists.txt installs into the environment's bin/ directory.
+wheel.packages = []
+# The executables don't depend on the Python version, so one wheel per
+# platform (py3-none-<platform>) covers every Python.
+wheel.py-api = "py3"
+# Opt-in: only these paths go into the source distribution.
+sdist.inclusion-mode = "explicit"
+sdist.include = [
+  "/pyproject.toml",
+  "/CMakeLists.txt",
+  "/README.md",
+  "/LICENSE",
+  "/include/",
+  "/src/",
+  "/tests/",
+]
+
+[tool.scikit-build.metadata.version]
+# Single source of truth: project(IBDmix VERSION x.y.z) in CMakeLists.txt
+provider = "scikit_build_core.metadata.regex"
+input = "CMakeLists.txt"
+regex = 'project\(IBDmix\s+VERSION\s+(?P<value>[0-9.]+)'
+
+[tool.cibuildwheel]
+# The wheel is Python-version independent, so build it once per platform.
+build = "cp313-*"
+test-command = "ibdmix --help && generate_gt --help && gt_lods --help"
