@@ -9,6 +9,8 @@ on:
         description: "Publish to TestPyPI after building and testing"
         type: boolean
         default: false
+  release:
+    types: [published]  # publishing a GitHub release uploads to PyPI
 
 jobs:
   build_wheels:
@@ -109,3 +111,37 @@ jobs:
       - uses: pypa/gh-action-pypi-publish@release/v1
         with:
           repository-url: https://test.pypi.org/legacy/
+
+  publish_pypi:
+    name: Publish to PyPI
+    if: github.event_name == 'release'
+    needs: [build_wheels, build_sdist, acceptance]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/ibdmix
+    permissions:
+      id-token: write  # trusted publishing, no API token needed
+
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: "*"
+          path: dist
+          merge-multiple: true
+
+      # PyPI never allows re-uploading a version, so refuse to publish if the
+      # release tag (e.g. v1.0.2) doesn't match the version in CMakeLists.txt.
+      - name: Check release tag matches package version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          sdist=$(ls dist/ibdmix-*.tar.gz)
+          version=${sdist#dist/ibdmix-}
+          version=${version%.tar.gz}
+          if [[ "${TAG#v}" != "$version" ]]; then
+            echo "::error::Release tag $TAG does not match package version $version (set in CMakeLists.txt)"
+            exit 1
+          fi
+
+      - uses: pypa/gh-action-pypi-publish@release/v1
