@@ -12,14 +12,10 @@ Denisovans. We describe a novel probabilistic method called IBDmix to identify
 introgressed hominin sequences, which unlike existing approaches, does not use
 a modern reference population.
 
-## Usage
 
-IBDmix consists of 3 steps:
-1. Generate custom genotype file
-2. Detect introgressed regions
-3. Sort and filter results
+## Installation
 
-### Compilation
+### Install Option 1: Compilation from source
 The provided CMake lists will automatically build the executables, but requires
 version 3.14 or greater, git and the repository to be cloned.  To use:
 ```shell
@@ -33,6 +29,34 @@ cmake ..
 cmake --build .
 ```
 The executables `generate_gt` and `ibdmix` will be left in `IBDmix/build/src`.
+
+### Install Option 2: Precompiled binaries with uv or pip
+Starting with IBDmix v1.1.0, we provide wheels on PyPI containing precompiled
+`generate_gt` and `ibdmix` executables for most major architectures.
+Windows is not currently supported.
+
+```shell
+uv tool install ibdmix
+```
+This puts the executables on your `PATH`.
+
+You can also install with pip (in a virtual environment):
+```shell
+pip install ibdmix
+```
+
+### Install Option 3: bioconda
+
+```shell
+conda install -c conda-forge -c bioconda ibdmix
+```
+
+## Usage
+
+IBDmix consists of 3 steps:
+1. Generate custom genotype file
+2. Detect introgressed regions
+3. Sort and filter results
 
 ### Usage Details
 Note that all chromosomes must be integers in the input vcfs and masked bed files.
